@@ -1,0 +1,2 @@
+C:\ProgramData\arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi\bin\arm-none-eabi-ar.exe qc libbitmap_fonts.a CMakeFiles/bitmap_fonts.dir/bitmap_fonts.cpp.obj CMakeFiles/bitmap_fonts.dir/font6_data.cpp.obj CMakeFiles/bitmap_fonts.dir/font8_data.cpp.obj CMakeFiles/bitmap_fonts.dir/font14_outline_data.cpp.obj
+C:\ProgramData\arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi\bin\arm-none-eabi-ranlib.exe libbitmap_fonts.a

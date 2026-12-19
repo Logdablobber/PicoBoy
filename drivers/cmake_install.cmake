@@ -1,0 +1,98 @@
+# Install script for directory: C:/ProgramData/GithubRepos/PicoBoy/drivers
+
+# Set the install prefix
+if(NOT DEFINED CMAKE_INSTALL_PREFIX)
+  set(CMAKE_INSTALL_PREFIX "C:/Program Files (x86)/PicoBoy")
+endif()
+string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
+
+# Set the install configuration name.
+if(NOT DEFINED CMAKE_INSTALL_CONFIG_NAME)
+  if(BUILD_TYPE)
+    string(REGEX REPLACE "^[^A-Za-z0-9_]+" ""
+           CMAKE_INSTALL_CONFIG_NAME "${BUILD_TYPE}")
+  else()
+    set(CMAKE_INSTALL_CONFIG_NAME "Release")
+  endif()
+  message(STATUS "Install configuration: \"${CMAKE_INSTALL_CONFIG_NAME}\"")
+endif()
+
+# Set the component getting installed.
+if(NOT CMAKE_INSTALL_COMPONENT)
+  if(COMPONENT)
+    message(STATUS "Install component: \"${COMPONENT}\"")
+    set(CMAKE_INSTALL_COMPONENT "${COMPONENT}")
+  else()
+    set(CMAKE_INSTALL_COMPONENT)
+  endif()
+endif()
+
+# Is this installation the result of a crosscompile?
+if(NOT DEFINED CMAKE_CROSSCOMPILING)
+  set(CMAKE_CROSSCOMPILING "TRUE")
+endif()
+
+# Set path to fallback-tool for dependency-resolution.
+if(NOT DEFINED CMAKE_OBJDUMP)
+  set(CMAKE_OBJDUMP "C:/ProgramData/arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump.exe")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for each subdirectory.
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/analog/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/analogmux/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/esp32spi/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/ioexpander/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/ltp305/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/ltr559/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/pmw3901/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/sgp30/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/st7735/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/st7789/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/msa301/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/rv3028/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/trackball/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/vl53l1x/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/is31fl3731/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/fatfs/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/sdcard/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/as7262/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/as7343/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/bh1745/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/bme68x/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/bmp280/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/bme280/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/button/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/pid/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/plasma/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/rgbled/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/icp10125/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/scd4x/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/hub75/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/hub75_legacy/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/uc8151/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/uc8159/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/uc8151_legacy/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/pwm/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/servo/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/encoder/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/motor/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/vl53l5cx/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/pcf85063a/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/pms5003/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/sh1107/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/st7567/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/psram_display/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/shiftregister/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/inky73/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/mlx90640/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/drivers/bme69x/cmake_install.cmake")
+
+endif()
+
+string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
+       "${CMAKE_INSTALL_MANIFEST_FILES}")
+if(CMAKE_INSTALL_LOCAL_ONLY)
+  file(WRITE "C:/ProgramData/GithubRepos/PicoBoy/drivers/install_local_manifest.txt"
+     "${CMAKE_INSTALL_MANIFEST_CONTENT}")
+endif()

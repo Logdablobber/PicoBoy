@@ -1,0 +1,98 @@
+# Install script for directory: C:/ProgramData/GithubRepos/PicoBoy/libraries
+
+# Set the install prefix
+if(NOT DEFINED CMAKE_INSTALL_PREFIX)
+  set(CMAKE_INSTALL_PREFIX "C:/Program Files (x86)/PicoBoy")
+endif()
+string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
+
+# Set the install configuration name.
+if(NOT DEFINED CMAKE_INSTALL_CONFIG_NAME)
+  if(BUILD_TYPE)
+    string(REGEX REPLACE "^[^A-Za-z0-9_]+" ""
+           CMAKE_INSTALL_CONFIG_NAME "${BUILD_TYPE}")
+  else()
+    set(CMAKE_INSTALL_CONFIG_NAME "Release")
+  endif()
+  message(STATUS "Install configuration: \"${CMAKE_INSTALL_CONFIG_NAME}\"")
+endif()
+
+# Set the component getting installed.
+if(NOT CMAKE_INSTALL_COMPONENT)
+  if(COMPONENT)
+    message(STATUS "Install component: \"${COMPONENT}\"")
+    set(CMAKE_INSTALL_COMPONENT "${COMPONENT}")
+  else()
+    set(CMAKE_INSTALL_COMPONENT)
+  endif()
+endif()
+
+# Is this installation the result of a crosscompile?
+if(NOT DEFINED CMAKE_CROSSCOMPILING)
+  set(CMAKE_CROSSCOMPILING "TRUE")
+endif()
+
+# Set path to fallback-tool for dependency-resolution.
+if(NOT DEFINED CMAKE_OBJDUMP)
+  set(CMAKE_OBJDUMP "C:/ProgramData/arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump.exe")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for each subdirectory.
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/hershey_fonts/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/bitmap_fonts/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_dotmatrix/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_encoder/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_encoder_wheel/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_ioexpander/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_ltr559/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_rgbmatrix5x5/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_matrix11x7/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_mics6814/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_paa5100/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_pmw3901/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_potentiometer/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_rtc/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_trackball/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_sgp30/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_as7262/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_msa301/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/breakout_bh1745/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_graphics/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_display/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_display_2/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_display_28/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_unicorn/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_scroll/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_explorer/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_motor_shim/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_rgb_keypad/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_wireless/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/automation2040w/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/plasma_stick/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/plasma2040/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/badger2040/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/tufty2040/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/servo2040/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/motor2040/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/inventor2040w/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/adcfft/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/jpegdec/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pngdec/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/inky_frame/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/inky_frame_7/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/galactic_unicorn/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/gfx_pack/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/interstate75/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/cosmic_unicorn/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/stellar_unicorn/cmake_install.cmake")
+  include("C:/ProgramData/GithubRepos/PicoBoy/libraries/pico_vector/cmake_install.cmake")
+
+endif()
+
+string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
+       "${CMAKE_INSTALL_MANIFEST_FILES}")
+if(CMAKE_INSTALL_LOCAL_ONLY)
+  file(WRITE "C:/ProgramData/GithubRepos/PicoBoy/libraries/install_local_manifest.txt"
+     "${CMAKE_INSTALL_MANIFEST_CONTENT}")
+endif()

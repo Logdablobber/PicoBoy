@@ -1,0 +1,14 @@
+build
+!.vscode/*
+/build
+/.vscode
+/generated/pico_base/pico
+/CMakeFiles
+/_deps
+/pico-sdk
+/picotool
+/pioasm
+/pioasm-install
+/libraries/CMakeFiles
+/common/CMakeFiles
+/drivers/CMakeFiles

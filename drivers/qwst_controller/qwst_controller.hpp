@@ -5,7 +5,9 @@
 #include <unordered_map>
 #include <algorithm>
 #include "pico/stdlib.h"
+#include "pico/binary_info.h"
 #include <cstdint>
+#include <stdexcept>
 
 namespace pimoroni
 {
@@ -20,8 +22,10 @@ namespace pimoroni
 
 	class QWSTController {
 		private:
-			I2C* i2c;
-			uint32_t address;
+			i2c_inst_t* i2c;
+			uint8_t sda;
+			uint8_t scl;
+			uint8_t address;
 
 			std::unordered_map<char, bool> buttonStates;
 			uint8_t ledStates;
@@ -51,17 +55,22 @@ namespace pimoroni
 
 			uint8_t LedMappings[4] = {0x6, 0x7, 0x9, 0xA};
 
-			QWSTController(I2C* i2c, uint8_t address = DEFAULT_ADDRESS, bool show_address = true) {
-				if (std::find(std::begin(ADDRESSES), std::end(ADDRESSES), address) == std::end(ADDRESSES)) {
-					// bad stuff
-				}
+			QWSTController(i2c_inst_t* i2c, const uint8_t sda, const uint8_t scl, uint8_t address = DEFAULT_ADDRESS, bool show_address = true) {
+				i2c_init(i2c, 100 * 1000);
+				gpio_set_function(sda, GPIO_FUNC_I2C);
+				gpio_set_function(scl, GPIO_FUNC_I2C);
+				gpio_pull_up(sda);
+				gpio_pull_up(scl);
+				bi_decl(bi_2pins_with_func(sda, scl, GPIO_FUNC_I2C));
 
 				this->i2c = i2c;
+				this->sda = sda,
+				this->scl = scl;
 				this->address = address;
 
-				i2c->reg_write_uint16(address, CONFIG_PORT0, 0b11111001'00111111);
-				i2c->reg_write_uint16(address, POLARITY_PORT0, 0b11111000'00111111);
-				i2c->reg_write_uint16(address, OUTPUT_PORT0, 0b00000110'11000000);
+				reg_write_uint16(this->i2c, this->address, CONFIG_PORT0, 0b11111001'00111111);
+				reg_write_uint16(this->i2c, this->address, POLARITY_PORT0, 0b11111000'00111111);
+				reg_write_uint16(this->i2c, this->address, OUTPUT_PORT0, 0b00000110'11000000);
 
 				buttonStates = { };
 				for (const auto& [key, _] : ButtonMappings) {
@@ -74,15 +83,19 @@ namespace pimoroni
 				}
 			}
 
-			uint32_t address_code();
+			uint8_t address_code();
 			std::unordered_map<char, bool> read_buttons();
 			void set_leds(uint8_t states);
 			void set_led(uint8_t led, bool state);
 			void clear_leds();
+			bool connected();
+			void dispose();
 
 		private:
 			void update_leds();
-			bool get_bit(uint8_t num, uint8_t bit_pos);
+			bool get_bit(uint16_t num, uint8_t bit_pos);
 			uint8_t change_bit(uint8_t num, uint8_t bit_pos, bool state);
+			void reg_write_uint16(i2c_inst_t* i2c, uint8_t address, uint8_t reg, uint16_t value);
+			uint16_t reg_read_uint16(i2c_inst_t* i2c, uint8_t address, uint8_t reg);
 	};
 } // namespace pimoroni

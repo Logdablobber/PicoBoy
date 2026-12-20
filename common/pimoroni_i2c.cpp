@@ -1,5 +1,6 @@
 #include "pimoroni_common.hpp"
 #include "pimoroni_i2c.hpp"
+#include <cstdint>
 
 namespace pimoroni {
     void I2C::init() {

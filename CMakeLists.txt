@@ -19,7 +19,7 @@ cmake_minimum_required(VERSION 3.12)
 set(CMAKE_C_COMPILER gcc)
 set(CMAKE_CXX_COMPILER g++)
 set(CMAKE_ASM_COMPILER gcc)
-set(PICO_TOOLCHAIN_PATH C:/ProgramData/arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi)
+# set(PICO_TOOLCHAIN_PATH C:/ProgramData/arm-gnu-toolchain-15.3.rel1-mingw-w64-x86_64-arm-none-eabi)
 
 # Pull in PICO SDK (must be before project)
 include(pico_sdk_import.cmake)
@@ -28,6 +28,7 @@ project(PicoBoy C CXX ASM)
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Initialize the SDK
 pico_sdk_init()
@@ -66,11 +67,14 @@ set(OUTPUT_NAME PicoBoy)
 
 add_executable(
   ${OUTPUT_NAME}
-  picoboy.cpp
+  main.cpp
 )
 
 # Pull in pico libraries that we need
-target_link_libraries(${OUTPUT_NAME} pico_stdlib hardware_spi hardware_pwm hardware_dma hardware_i2c rgbled button pico_display_28 st7789 pico_graphics)
+target_link_libraries(${OUTPUT_NAME} pico_stdlib pimoroni_i2c hardware_spi hardware_pwm hardware_dma hardware_i2c pico_binary_info rgbled button pico_display_28 st7789 pico_graphics qwst_controller)
+
+pico_enable_stdio_usb(PicoBoy 1)
+pico_enable_stdio_uart(PicoBoy 0)
 
 # create map/bin/hex file etc.
 pico_add_extra_outputs(${OUTPUT_NAME})

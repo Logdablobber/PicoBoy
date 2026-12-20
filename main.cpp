@@ -1,3 +1,4 @@
+
 #include <string.h>
 #include <math.h>
 #include <vector>
@@ -6,9 +7,11 @@
 #include "libraries/pico_display_28/pico_display_28.hpp"
 #include "drivers/st7789/st7789.hpp"
 #include "libraries/pico_graphics/pico_graphics.hpp"
-#include "drivers/qwstcontroller/qwstcontroller.hpp"
+#include "drivers/qwst_controller/qwst_controller.hpp"
 #include "rgbled.hpp"
 #include "button.hpp"
+#include "pico/stdio.h"
+#include "pico/binary_info.h"
 
 using namespace pimoroni;
 
@@ -22,13 +25,18 @@ Button button_b(PicoDisplay28::B);
 Button button_x(PicoDisplay28::X);
 Button button_y(PicoDisplay28::Y);
 
+QWSTController controller(i2c_default, PICO_DEFAULT_I2C_SDA_PIN, PICO_DEFAULT_I2C_SCL_PIN, DEFAULT_ADDRESS, true);
+
 int main() {
+	stdio_init_all();
+	sleep_ms(5000); // NOTE: make sure to remove this, it's just for serial
+
+	printf("Booted!\n");
+
   char fpsbuf[512]; // Make sure buffer don't overflow
   int frame_counter; // Counter for number of frames displayed
   uint64_t start, elapsed; // Microsecond timers
   float fps; // Frames per second to display
-
-  auto controller = new QWSTController(new pimoroni::I2C(I2C_BG_SDA, I2C_BG_SCL), DEFAULT_ADDRESS, true);
 
   frame_counter = 0;
 
@@ -65,7 +73,9 @@ int main() {
   // Get the start time
 
   while(true) {
-	auto button_states = controller->read_buttons();
+
+	bool connected = controller.connected();
+	auto button_states = controller.read_buttons();
 
     if(button_states['Y']) text_location.x -= 1;
     if(button_states['A']) text_location.x += 1;
@@ -113,7 +123,7 @@ int main() {
     elapsed = time_us_64();
     // Get the current time to calculate the elapsed time next
     fps = (frame_counter / float(elapsed - start)) * 1000000;
-    sprintf(fpsbuf, "Frame = %d, FPS = %5.2f", frame_counter, fps); 
+    sprintf(fpsbuf, "Frame = %d, FPS = %5.2f, Connected = %c", frame_counter, fps, connected ? '1' : '0'); 
     // Create output text
 	
     graphics.set_pen(WHITE);

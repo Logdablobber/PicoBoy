@@ -12,11 +12,12 @@
 #include "button.hpp"
 #include "pico/stdio.h"
 #include "pico/binary_info.h"
+#include "glm/glm/mat3x3.hpp"
 
 using namespace pimoroni;
 
 ST7789 st7789(320, 240, ROTATE_0, false, get_spi_pins(BG_SPI_FRONT));
-PicoGraphics_PenRGB332 graphics(st7789.width, st7789.height, nullptr);
+PicoGraphics_PenRGB888 graphics(st7789.width, st7789.height, nullptr);
 
 RGBLED led(PicoDisplay28::LED_R, PicoDisplay28::LED_G, PicoDisplay28::LED_B);
 
@@ -27,112 +28,140 @@ Button button_y(PicoDisplay28::Y);
 
 QWSTController controller(i2c_default, PICO_DEFAULT_I2C_SDA_PIN, PICO_DEFAULT_I2C_SCL_PIN, DEFAULT_ADDRESS, true);
 
-int main() {
+int main()
+{
 	stdio_init_all();
-	sleep_ms(5000); // NOTE: make sure to remove this, it's just for serial
 
 	printf("Booted!\n");
 
-  char fpsbuf[512]; // Make sure buffer don't overflow
-  int frame_counter; // Counter for number of frames displayed
-  uint64_t start, elapsed; // Microsecond timers
-  float fps; // Frames per second to display
+	char fpsbuf[512];		 // Make sure buffer don't overflow
+	int frame_counter;		 // Counter for number of frames displayed
+	uint64_t start, elapsed; // Microsecond timers
+	float fps;				 // Frames per second to display
 
-  frame_counter = 0;
+	frame_counter = 0;
 
-  st7789.set_backlight(255);
-  led.set_rgb(0, 0, 0);
+	st7789.set_backlight(255);
+	led.set_rgb(0, 0, 0);
 
-  struct pt {
-    float      x;
-    float      y;
-    uint8_t    r;
-    float     dx;
-    float     dy;
-    uint16_t pen;
-  };
+	RGB cfb = RGB(100, 149, 237);
 
-  std::vector<pt> shapes;
-  for(int i = 0; i < 100; i++) {
-    pt shape;
-    shape.x = rand() % graphics.bounds.w;
-    shape.y = rand() % graphics.bounds.h;
-    shape.r = (rand() % 10) + 3;
-    shape.dx = float(rand() % 255) / 64.0f;
-    shape.dy = float(rand() % 255) / 64.0f;
-    shape.pen = graphics.create_pen(rand() % 255, rand() % 255, rand() % 255);
-    shapes.push_back(shape);
-  }
+	RGB block[32 * 32];
+	for (int y = 0; y < 32; y++)
+	{
+		for (int x = 0; x < 32; x++)
+		{
+			block[y * 32 + x] = cfb;
+		}
+	}
 
-  Point text_location(0, 0);
+	glm::mat3x3 identity(1.0, 0.0, 0.0,
+						 0.0, 1.0, 0.0,
+						 0.0, 0.0, 1.0);
 
-  Pen BG = graphics.create_pen(120, 40, 60);
-  Pen WHITE = graphics.create_pen(255, 255, 255);
+	struct pt
+	{
+		float x;
+		float y;
+		uint8_t r;
+		float dx;
+		float dy;
+		uint16_t pen;
+	};
 
-  start = time_us_64();
-  // Get the start time
+	std::vector<pt> shapes;
+	for (int i = 0; i < 100; i++)
+	{
+		pt shape;
+		shape.x = rand() % graphics.bounds.w;
+		shape.y = rand() % graphics.bounds.h;
+		shape.r = (rand() % 10) + 3;
+		shape.dx = float(rand() % 255) / 64.0f;
+		shape.dy = float(rand() % 255) / 64.0f;
+		shape.pen = graphics.create_pen(rand() % 255, rand() % 255, rand() % 255);
+		shapes.push_back(shape);
+	}
 
-  while(true) {
+	Point text_location(0, 0);
 
-	bool connected = controller.connected();
-	auto button_states = controller.read_buttons();
+	Pen BG = graphics.create_pen(120, 40, 60);
+	Pen WHITE = graphics.create_pen(255, 255, 255);
 
-    if(button_states['Y']) text_location.x -= 1;
-    if(button_states['A']) text_location.x += 1;
+	start = time_us_64();
+	// Get the start time
 
-    if(button_states['X']) text_location.y -= 1;
-    if(button_states['B']) text_location.y += 1;
-  
-    graphics.set_pen(BG);
-    graphics.clear();
+	while (true)
+	{
 
-    for(auto &shape : shapes) {
-      shape.x += shape.dx;
-      shape.y += shape.dy;
-      if((shape.x - shape.r) < 0) {
-        shape.dx *= -1;
-        shape.x = shape.r;
-      }
-      if((shape.x + shape.r) >= graphics.bounds.w) {
-        shape.dx *= -1;
-        shape.x = graphics.bounds.w - shape.r;
-      }
-      if((shape.y - shape.r) < 0) {
-        shape.dy *= -1;
-        shape.y = shape.r;
-      }
-      if((shape.y + shape.r) >= graphics.bounds.h) {
-        shape.dy *= -1;
-        shape.y = graphics.bounds.h - shape.r;
-      }
+		bool connected = controller.connected();
+		auto button_states = controller.read_buttons();
 
-      graphics.set_pen(shape.pen);
-      graphics.circle(Point(shape.x, shape.y), shape.r);
+		if (button_states['Y'])
+			text_location.x -= 1;
+		if (button_states['A'])
+			text_location.x += 1;
 
-    }
+		if (button_states['X'])
+			text_location.y -= 1;
+		if (button_states['B'])
+			text_location.y += 1;
 
-    // Since HSV takes a float from 0.0 to 1.0 indicating hue,
-    // then we can divide millis by the number of milliseconds
-    // we want a full colour cycle to take. 5000 = 5 sec
-    RGB p = RGB::from_hsv((float)millis() / 5000.0f, 1.0f, 0.5f + sinf(millis() / 100.0f / 3.14159f) * 0.5f);
+		graphics.set_pen(BG);
+		graphics.clear();
 
-    led.set_rgb(p.r, p.g, p.b);
+		for (auto &shape : shapes)
+		{
+			shape.x += shape.dx;
+			shape.y += shape.dy;
+			if ((shape.x - shape.r) < 0)
+			{
+				shape.dx *= -1;
+				shape.x = shape.r;
+			}
+			if ((shape.x + shape.r) >= graphics.bounds.w)
+			{
+				shape.dx *= -1;
+				shape.x = graphics.bounds.w - shape.r;
+			}
+			if ((shape.y - shape.r) < 0)
+			{
+				shape.dy *= -1;
+				shape.y = shape.r;
+			}
+			if ((shape.y + shape.r) >= graphics.bounds.h)
+			{
+				shape.dy *= -1;
+				shape.y = graphics.bounds.h - shape.r;
+			}
 
-    frame_counter++;
-    
-    elapsed = time_us_64();
-    // Get the current time to calculate the elapsed time next
-    fps = (frame_counter / float(elapsed - start)) * 1000000;
-    sprintf(fpsbuf, "Frame = %d, FPS = %5.2f, Connected = %c", frame_counter, fps, connected ? '1' : '0'); 
-    // Create output text
-	
-    graphics.set_pen(WHITE);
-    graphics.text(fpsbuf, text_location, 320, 2);
-    // Render Frame counter and FPS to screen
-	
-    // update screen
-    st7789.update(&graphics);
-  }
+			graphics.set_pen(shape.pen);
+			graphics.circle(Point(shape.x, shape.y), shape.r);
+		}
 
-    return 0;
+		// graphics.draw_block(block, 10, 10, 32, 32, identity);
+
+		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
+		// then we can divide millis by the number of milliseconds
+		// we want a full colour cycle to take. 5000 = 5 sec
+		RGB p = RGB::from_hsv((float)millis() / 5000.0f, 1.0f, 0.5f + sinf(millis() / 100.0f / 3.14159f) * 0.5f);
+
+		led.set_rgb(p.r, p.g, p.b);
+
+		frame_counter++;
+
+		elapsed = time_us_64();
+		// Get the current time to calculate the elapsed time next
+		fps = (frame_counter / float(elapsed - start)) * 1000000;
+		sprintf(fpsbuf, "Frame = %d, FPS = %5.2f, Connected = %c", frame_counter, fps, connected ? '1' : '0');
+		// Create output text
+
+		graphics.set_pen(WHITE);
+		graphics.text(fpsbuf, text_location, 320, 2);
+		// Render Frame counter and FPS to screen
+
+		// update screen
+		st7789.update(&graphics);
+	}
+
+	return 0;
 }

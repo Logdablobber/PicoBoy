@@ -18,8 +18,9 @@ add_library(pico_graphics
     ${CMAKE_CURRENT_LIST_DIR}/pico_graphics_pen_rgb565.cpp
     ${CMAKE_CURRENT_LIST_DIR}/pico_graphics_pen_rgb888.cpp
     ${CMAKE_CURRENT_LIST_DIR}/pico_graphics_pen_inky7.cpp
+	${CMAKE_CURRENT_LIST_DIR}/pico_graphics_picoboy_pen.cpp
 )
 
 target_include_directories(pico_graphics INTERFACE ${CMAKE_CURRENT_LIST_DIR})
 
-target_link_libraries(pico_graphics bitmap_fonts hershey_fonts pico_stdlib)
+target_link_libraries(pico_graphics bitmap_fonts hershey_fonts pico_stdlib helper)

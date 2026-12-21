@@ -1,57 +1,9 @@
 #pragma once
 #include <cstdint>
 #include "pico/stdlib.h"
+#include "pico_graphics.hpp"
 
 namespace pimoroni {
-	struct Color {
-		private:
-			/// 15 bit color set up as 
-			/// `T'RRRRR'GGGGG'BBBBB` 
-			/// where T being 1 means the color is transparent
-			uint16_t data;
-
-		public:
-			Color(uint8_t r, uint8_t g, uint8_t b, bool transparent = false);
-
-			uint8_t get_red();
-			uint8_t get_blue();
-			uint8_t get_green();
-			bool is_transparent();
-
-			void set_red(uint8_t r);
-			void set_green(uint8_t g);
-			void set_blue(uint8_t b);
-
-			void set_transparent(bool t);
-	};
-
-	/// @brief 
-	/// 8 bit color, arranged as
-	/// RRR'GGG'BB
-	struct Color8 {
-		private:
-			uint8_t data;
-
-		public:
-			Color8(uint8_t r, uint8_t g, uint8_t b);
-
-			/// @return
-			/// Red value as an 8 bit integer between 0 and 255 
-			uint8_t get_red();
-
-			/// @return
-			/// Green value as an 8 bit integer between 0 and 255 
-			uint8_t get_green();
-
-			/// @return
-			/// Blue value as an 8 bit integer between 0 and 255 
-			uint8_t get_blue();
-
-			void set_red(uint8_t r);
-			void set_blue(uint8_t g);
-			void set_green(uint8_t b);
-	}
-
 	class TileGrid {
 		private: 
 			/// @brief
@@ -96,39 +48,6 @@ namespace pimoroni {
 			void set_tile(uint8_t x, uint8_t y, uint16_t tile);
 	};
 
-	/// @brief 
-	/// A 32x32 sprite block
-	///
-	/// these are combined to make 64x64 sprites
-	struct SpriteBlock {
-		private:
-			Color data[1024];
-
-		public:
-			SpriteBlock();
-
-			void set_pixel(uint16_t index, Color color);
-			void set_pixel(uint8_t x, uint8_t y, Color color);
-
-			Color get_pixel(uint16 index);
-			Color get_pixel(uint8_t x, uint8_t y);
-	};
-
-	/// @brief 
-	/// 4 `SpriteBlock`s with affine transformations
-	struct Sprite {
-		private:
-			uint16_t data[4];
-			Transformation transformation;
-
-		public:
-			Sprite(uint16_t data[4], Transformation transformation);
-
-			void set_transformation(Transformation transformation);
-			void set_block(uint8_t index, uint16_t data);
-			uint16_t get_block(uint8_t index);
-	};
-
 	/// @brief
 	/// Represents an affine transformation
 	struct Transformation {
@@ -149,38 +68,80 @@ namespace pimoroni {
 	};
 
 	/// @brief 
+	/// A 32x32 sprite block
+	///
+	/// these are combined to make 64x64 sprites
+	struct SpriteBlock {
+		private:
+			/// @brief 
+			/// See `TileGrid::data` for an explanation of 4 vs 8 bits per pixel blocks
+			/// 
+			/// Either way, these are always 32x32 blocks
+			uint8_t* data;
+			bool is4bpp;
+
+		public:
+			SpriteBlock(bool is4bpp);
+
+			void set_pixel(uint16_t index, uint8_t color);
+			void set_pixel(uint8_t x, uint8_t y, uint8_t color);
+
+			uint8_t get_pixel(uint16_t index);
+			uint8_t get_pixel(uint8_t x, uint8_t y);
+	};
+
+	/// @brief 
+	/// 4 `SpriteBlock`s with affine transformations
+	struct Sprite {
+		private:
+			/// @brief 
+			/// a list of the 4 `SpriteBlock` indices 
+			///
+			/// Arranged in left to right then top to bottom order
+			uint16_t data[4];
+			Transformation transformation;
+
+		public:
+			Sprite(uint16_t data[4], Transformation transformation);
+
+			void set_transformation(Transformation transformation);
+			void set_block(uint8_t index, uint16_t data);
+			uint16_t get_block(uint8_t index);
+	};
+
+	/// @brief 
 	/// Represents a bitmap of arbitrary pixels
 	class BitmapFull {
 		private:
-			Color* data;
+			RGB555* data;
 			uint16_t width;
 			uint16_t height;
 
 		public:
 			BitmapFull(uint16_t width, uint16_t height);
 
-			void set_pixel(uint32_t index, Color color);
-			void set_pixel(uint16_t x, uint16_t y, Color color);
+			void set_pixel(uint32_t index, RGB555 color);
+			void set_pixel(uint16_t x, uint16_t y, RGB555 color);
 
-			Color get_pixel(uint32_t index);
-			Color get_pixel(uint16_t x, uint16_t y);
+			RGB555 get_pixel(uint32_t index);
+			RGB555 get_pixel(uint16_t x, uint16_t y);
 	};
 
 	/// @brief 
 	/// Represents a bitmap of arbitrary pixels with half the color depth
 	class BitmapHalf {
 		private:
-			Color8* data;
+			RGB332* data;
 			uint16_t width;
 			uint16_t height;
 
 		public:
 			BitmapHalf(uint16_t width, uint16_t height);
 
-			void set_pixel(uint32_t index, Color8 color);
-			void set_pixel(uint16_t x, uint16_t y, Color color);
+			void set_pixel(uint32_t index, RGB332 color);
+			void set_pixel(uint16_t x, uint16_t y, RGB332 color);
 
-			Color8 get_pixel(uint32_t index);
-			Color8 get_pixel(uint16_t x, uint16_t y);
+			RGB332 get_pixel(uint32_t index);
+			RGB332 get_pixel(uint16_t x, uint16_t y);
 	};
 }

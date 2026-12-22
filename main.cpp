@@ -49,12 +49,12 @@ int main()
 
 	RGB cfb = RGB(100, 149, 237);
 
-	RGB block[32 * 32];
-	for (int y = 0; y < 32; y++)
+	RGB block[64 * 64];
+	for (int y = 0; y < 64; y++)
 	{
-		for (int x = 0; x < 32; x++)
+		for (int x = 0; x < 64; x++)
 		{
-			block[y * 32 + x] = cfb;
+			block[y * 64 + x] = cfb;
 		}
 	}
 
@@ -137,7 +137,7 @@ int main()
 			graphics.circle(Point(shape.x, shape.y), shape.r);
 		}
 
-		graphics.draw_block(block, 10, 10, 32, 32, transf);
+		graphics.draw_block(block, 100, 100, 64, 64, transf);
 
 		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
 		// then we can divide millis by the number of milliseconds

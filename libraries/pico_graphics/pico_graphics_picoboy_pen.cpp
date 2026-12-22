@@ -119,7 +119,7 @@ namespace pimoroni
 
 	void Picoboy_Pen::draw_block(const RGB *data, const int x, const int y, const uint16_t width, const uint16_t height, const glm::mat3 transformation)
 	{
-		float x_f = (float)x;
+		/*float x_f = (float)x;
 		float y_f = (float)y;
 		float w_f = (float)width;
 		float h_f = (float)height;
@@ -140,7 +140,9 @@ namespace pimoroni
 		interp_config lane1_cfg = interp_default_config();
 		interp_config_set_shift(&lane1_cfg, UNIT_LSB - (1 + LOG_IMAGE_SIZE));
 		interp_config_set_mask(&lane1_cfg, 1 + LOG_IMAGE_SIZE, 1 + (2 * LOG_IMAGE_SIZE - 1));
-		interp_config_set_add_raw(&lane1_cfg, true);
+		interp_config_set_add_raw(&lane1_cfg, true);*/
+
+		glm::mat3 final_transf = glm::translate(transformation, glm::vec2((float)x, (float)y));
 
 		// TODO: fixed point?
 		for (int y1 = 0; y1 < height; y1++)
@@ -152,8 +154,13 @@ namespace pimoroni
 				float x1_f = (float)x1;
 
 				// all four vertices of the initial pixel unit rect as a 4x4 matrix in clockwise order
+				glm::mat4x3 vert_mat(x1_f, y1_f, 0.0,
+									x1_f + 1.0, y1_f, 0.0,
+									x1_f + 1.0, y1_f + 1.0, 0.0,
+									x1_f, y1_f + 1.0, 0.0);
 
-				glm::mat4x4 res_vert_mat = final_transf * vert_mat;
+
+				glm::mat4x3 res_vert_mat = final_transf * vert_mat;
 
 				glm::vec2 res_verts[4] = {
 					glm::xy(res_vert_mat[0]),

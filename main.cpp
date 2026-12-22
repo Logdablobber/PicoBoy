@@ -47,9 +47,9 @@ int main()
 	st7789.set_backlight(255);
 	led.set_rgb(0, 0, 0);
 
-	RGB cfb = RGB(100, 149, 237);
+	RGB565 cfb = RGB(100, 149, 237).to_rgb565();
 
-	RGB block[64 * 64];
+	RGB565 block[64 * 64];
 	for (int y = 0; y < 64; y++)
 	{
 		for (int x = 0; x < 64; x++)
@@ -137,7 +137,7 @@ int main()
 			graphics.circle(Point(shape.x, shape.y), shape.r);
 		}
 
-		graphics.draw_block(block, 100, 100, 64, 64, transf);
+		graphics.draw_block(block, 100, 100, 0, 0, 64, transf);
 
 		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
 		// then we can divide millis by the number of milliseconds

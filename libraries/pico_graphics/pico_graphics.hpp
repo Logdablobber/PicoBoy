@@ -761,9 +761,6 @@ namespace pimoroni
 		RGB *palette;
 		uint8_t palette_size = 0;
 
-		float log_height;
-		float log_width;
-
 		std::unordered_map<uint8_t, glm::mat3> transformations;
 
 	public:
@@ -793,6 +790,7 @@ namespace pimoroni
 		uint8_t encode_pixel(const RGB pixel);
 
 		void set_pixel(const Point pixel, const RGB color);
+		void set_pixel(const Point pixel, const RGB565 color);
 		RGB get_pixel(const Point pixel);
 
 		void set_pixel_with_blend(const Point pixel, const RGB color, const uint8_t alpha);
@@ -802,7 +800,25 @@ namespace pimoroni
 		void transform_layer(const uint8_t layer, glm::mat3 transformation);
 		void clear_transformations(const uint8_t layer);
 
-		void draw_block(const RGB *data, const int x, const int y, const uint16_t width, const uint16_t height, const glm::mat3 transformation);
+		/// @brief 
+		/// Draws a block of data with affine transformations applied
+		///
+		/// Note that blocks must be squares with a side length that is a perfect power of 2
+		/// @param data 
+		/// The block of data
+		/// @param dx 
+		/// Destination x
+		/// @param dy 
+		/// Destination y
+		/// @param sx 
+		/// The x position of the source rect
+		/// @param sy 
+		/// The y position of the source rect
+		/// @param side_length 
+		/// The side length of the source rect. This should be a perfect power of 2. Note that after applying transformations, this may not be the side length of the destination rect,
+		/// @param transformation 
+		/// The 3x3 transformation matrix
+		void draw_block(const RGB565 *data, const int dx, const int dy, const int sx, const int sy, const uint16_t side_length, const glm::mat3 transformation);
 
 		void frame_convert(PenType type, conversion_callback_func callback) override;
 	};

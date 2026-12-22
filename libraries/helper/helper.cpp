@@ -1,4 +1,6 @@
 #include "helper.hpp"
+#include <cstdio>
+#include "glm/common.hpp"
 
 namespace helper
 {
@@ -39,11 +41,11 @@ namespace helper
 		return d1 > d2;
 	}
 
-	void sort_clockwise(glm::vec2 *points, const uint16_t length)
+	void sort_clockwise(glm::vec2 points[4])
 	{
-		glm::vec2 center = accumulate(points, points + length, glm::vec2(1.0), multiplies<glm::vec2>()) / (float)length;
+		glm::vec2 center = accumulate(points, points + 4, glm::vec2(0.0)) * 0.25f;
 
-		sort(points, points + length, [&center](glm::vec2 a, glm::vec2 b)
+		sort(points, points + 4, [&center](glm::vec2 a, glm::vec2 b)
 			 { return clockwise_less(a, b, center); });
 	}
 
@@ -59,7 +61,7 @@ namespace helper
 		for (int i = 0; i < vert_count; i++)
 		{
 			glm::vec2 *vert1 = &verts[i];
-			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i];
+			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i + 1];
 
 			v_recips[i] = 1.0 / (vert2->x - vert1->x);
 			h_recips[i] = 1.0 / (vert2->y - vert1->y);
@@ -70,11 +72,23 @@ namespace helper
 			}
 		}
 
+		// right edge
+		for (int i = 0; i < vert_count; i++)
+		{
+			glm::vec2 *vert1 = &verts[i];
+			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i + 1];
+
+			if (float t = (top_left.x + size.x - vert1->x) * v_recips[i]; t >= 0 && t <= 1)
+			{
+				clipped_verts.push_back(glm::vec2(top_left.x + size.x, vert1->y + t * (vert2->y - vert1->y)));
+			}
+		}
+
 		// bottom edge
 		for (int i = 0; i < vert_count; i++)
 		{
 			glm::vec2 *vert1 = &verts[i];
-			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i];
+			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i + 1];
 
 			if (float t = (top_left.y + size.y - vert1->y) * h_recips[i]; t >= 0 && t <= 1)
 			{
@@ -86,7 +100,7 @@ namespace helper
 		for (int i = 0; i < vert_count; i++)
 		{
 			glm::vec2 *vert1 = &verts[i];
-			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i];
+			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i + 1];
 
 			if (float t = (top_left.x - vert1->x) * v_recips[i]; t >= 0 && t <= 1)
 			{
@@ -94,32 +108,22 @@ namespace helper
 			}
 		}
 
-		// right edge
-		for (int i = 0; i < vert_count; i++)
-		{
-			glm::vec2 *vert1 = &verts[i];
-			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i];
+		uint8_t clipped_vert_count = clipped_verts.size();
 
-			if (float t = (top_left.x + size.x - vert1->x) * v_recips[i]; t >= 0 && t <= 1)
-			{
-				clipped_verts.push_back(glm::vec2(top_left.x + size.x, vert1->y + t * (vert2->y - vert1->y)));
-			}
-		}
-
-		if (clipped_verts.size() < 3)
+		if (clipped_vert_count < 3)
 		{
-			return 0;
+			return 0.0;
 		}
 
 		float area = 0;
-		for (int i = 0; i < vert_count; i++)
+		for (int i = 0; i < clipped_vert_count; i++)
 		{
-			glm::vec2 *vert1 = &verts[i];
-			glm::vec2 *vert2 = &verts[i == vert_count - 1 ? 0 : i];
+			glm::vec2 *vert1 = &clipped_verts[i];
+			glm::vec2 *vert2 = &clipped_verts[i == clipped_vert_count - 1 ? 0 : i + 1];
 
 			area += (vert1->x * vert2->y) - (vert2->x * vert1->y);
 		}
 
-		return area;
+		return abs(area);
 	}
 }

@@ -13,11 +13,14 @@
 #include "pico/stdio.h"
 #include "pico/binary_info.h"
 #include "glm/glm/mat3x3.hpp"
+#define GLM_ENABLE_EXPERIMENTAL
+#include "glm/gtx/matrix_transform_2d.hpp"
+#include "glm/ext/matrix_transform.hpp"
 
 using namespace pimoroni;
 
 ST7789 st7789(320, 240, ROTATE_0, false, get_spi_pins(BG_SPI_FRONT));
-PicoGraphics_PenRGB888 graphics(st7789.width, st7789.height, nullptr);
+Picoboy_Pen graphics(st7789.width, st7789.height, nullptr);
 
 RGBLED led(PicoDisplay28::LED_R, PicoDisplay28::LED_G, PicoDisplay28::LED_B);
 
@@ -55,9 +58,7 @@ int main()
 		}
 	}
 
-	glm::mat3x3 identity(1.0, 0.0, 0.0,
-						 0.0, 1.0, 0.0,
-						 0.0, 0.0, 1.0);
+	glm::mat3 transf = glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>());
 
 	struct pt
 	{
@@ -92,8 +93,6 @@ int main()
 
 	while (true)
 	{
-
-		bool connected = controller.connected();
 		auto button_states = controller.read_buttons();
 
 		if (button_states['Y'])
@@ -138,7 +137,7 @@ int main()
 			graphics.circle(Point(shape.x, shape.y), shape.r);
 		}
 
-		// graphics.draw_block(block, 10, 10, 32, 32, identity);
+		graphics.draw_block(block, 10, 10, 32, 32, transf);
 
 		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
 		// then we can divide millis by the number of milliseconds
@@ -152,7 +151,7 @@ int main()
 		elapsed = time_us_64();
 		// Get the current time to calculate the elapsed time next
 		fps = (frame_counter / float(elapsed - start)) * 1000000;
-		sprintf(fpsbuf, "Frame = %d, FPS = %5.2f, Connected = %c", frame_counter, fps, connected ? '1' : '0');
+		sprintf(fpsbuf, "Frame = %d, FPS = %5.2f", frame_counter, fps);
 		// Create output text
 
 		graphics.set_pen(WHITE);

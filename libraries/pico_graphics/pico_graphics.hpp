@@ -114,7 +114,7 @@ namespace pimoroni
 		int luminance() const
 		{
 			// weights based on https://www.johndcook.com/blog/2009/08/24/algorithms-convert-color-grayscale/
-			return ((int)r) * 21 + ((int)g) * 72 + ((int)b) * 7;
+			return r * 21 + g * 72 + b * 7;
 		}
 
 		// a relatively low cost approximation of how "different" two colours are
@@ -756,10 +756,13 @@ namespace pimoroni
 	class Picoboy_Pen : public PicoGraphics
 	{
 	private:
-		RGB888 color;
+		RGB565 color;
 
 		RGB *palette;
 		uint8_t palette_size = 0;
+
+		float log_height;
+		float log_width;
 
 		std::unordered_map<uint8_t, glm::mat3> transformations;
 
@@ -768,7 +771,7 @@ namespace pimoroni
 
 		static size_t buffer_size(uint w, uint h)
 		{
-			return w * h * sizeof(uint32_t);
+			return w * h * sizeof(RGB565);
 		}
 
 		void set_palette(RGB *palette, const uint8_t length);
@@ -800,5 +803,7 @@ namespace pimoroni
 		void clear_transformations(const uint8_t layer);
 
 		void draw_block(const RGB *data, const int x, const int y, const uint16_t width, const uint16_t height, const glm::mat3 transformation);
+
+		void frame_convert(PenType type, conversion_callback_func callback) override;
 	};
 }

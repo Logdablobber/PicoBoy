@@ -69,12 +69,12 @@ namespace pimoroni
 		}
 	}
 
-	void Picoboy_Pen::set_pixel(const Point pixel, RGB color)
+	inline void Picoboy_Pen::set_pixel(const Point pixel, RGB color)
 	{
 		set_pixel(pixel, color.to_rgb565());
 	}
 
-	void Picoboy_Pen::set_pixel(const Point pixel, RGB565 color)
+	inline void Picoboy_Pen::set_pixel(const Point pixel, RGB565 color)
 	{
 		uint16_t *buf = (uint16_t *)this->frame_buffer;
 		buf += this->layer_offset;
@@ -89,14 +89,14 @@ namespace pimoroni
 		*existing = RGB(RGB565(*existing)).blend(color, alpha).to_rgb565();
 	}
 
-	RGB Picoboy_Pen::get_pixel(const Point pixel)
+	inline RGB Picoboy_Pen::get_pixel(const Point pixel)
 	{
 		uint16_t *buf = (uint16_t *)this->frame_buffer;
 		buf += this->layer_offset;
 		return RGB(RGB565(buf[pixel.y * bounds.w + pixel.x]));
 	}
 
-	void Picoboy_Pen::set_pixel(const Point pixel, const uint8_t index)
+	inline void Picoboy_Pen::set_pixel(const Point pixel, const uint8_t index)
 	{
 		RGB color = this->palette[index];
 
@@ -114,27 +114,26 @@ namespace pimoroni
 		this->transformations[layer] = transformation;
 	}
 
-	void Picoboy_Pen::clear_transformations(const uint8_t layer)
+	inline void Picoboy_Pen::clear_transformations(const uint8_t layer)
 	{
 		this->transformations.erase(layer);
 	}
 
 // LSB of the fixed point value
 #define UNIT_LSB 16
-	// TODO: Implement source x and y
-	void Picoboy_Pen::draw_block(const uint16_t *data, const int dx, const int dy, const int sx, const int sy, const uint16_t side_length, helper::Transform transformation)
+	void Picoboy_Pen::draw_transf_block(const uint16_t *data, const int dx, const int dy, const int sx, const int sy, const int tw, const uint16_t sw, const uint16_t sh, glm::mat3 transformation)
 	{
-		const float s_f = uint2float(side_length);
+		const float width_f = uint2float(sw);
+		const float height_f = uint2float(sh);
 		
-
 		// the four corners of the block
 		// so I'm not iterating over the entire screen to draw a 10x10 block
 		glm::mat4x3 corner_mat(0, 0, 1.0,
-							   s_f, 0, 1.0,
-							   s_f, s_f, 1.0,
-							   0, s_f, 1.0);
+							   width_f, 0, 1.0,
+							   width_f, height_f, 1.0,
+							   0, height_f, 1.0);
 
-		corner_mat = transformation.get() * corner_mat;
+		corner_mat = transformation * corner_mat;
 
 		float top = __FLT_MAX__;
 		float left = __FLT_MAX__;
@@ -171,24 +170,24 @@ namespace pimoroni
 		int32_t right_i = float2int_z(ceilf(right)) + dx;
 		int32_t bottom_i = float2int_z(ceilf(bottom)) + dy;
 
-		glm::mat3 inv_transf = transformation.get_inverse();
+		glm::mat3 inv_transf = glm::inverse(transformation);
 
 		glm::vec3 start = inv_transf * glm::vec3(left_i - dx + 0.5f, top_i - dy + 0.5f, 1.0f);
 
-		const int log_side_length = float2int(log2f(int2float(side_length)));
+		const int log_texture_width = float2int(log2f(int2float(tw)));
 
 		interp_config lane0_cfg = interp_default_config();
 		interp_config_set_shift(&lane0_cfg, UNIT_LSB - 1); // -1 because 2 bytes per pixel
-		interp_config_set_mask(&lane0_cfg, 1, 1 + (log_side_length - 1));
+		interp_config_set_mask(&lane0_cfg, 1, log_texture_width);
 		interp_config_set_add_raw(&lane0_cfg, true); // Add full accumulator to base with each POP
 		interp_config lane1_cfg = interp_default_config();
-		interp_config_set_shift(&lane1_cfg, UNIT_LSB - (1 + log_side_length));
-		interp_config_set_mask(&lane1_cfg, 1 + log_side_length, 1 + (2 * log_side_length - 1));
+		interp_config_set_shift(&lane1_cfg, UNIT_LSB - (1 + log_texture_width));
+		interp_config_set_mask(&lane1_cfg, 1 + log_texture_width, 15 + log_texture_width);
 		interp_config_set_add_raw(&lane1_cfg, true);
 
 		interp_set_config(interp0, 0, &lane0_cfg);
 		interp_set_config(interp0, 1, &lane1_cfg);
-		interp0->base[2] = (uintptr_t)data;
+		interp0->base[2] = (uintptr_t)(data + sy * tw + sx);
 
 		int32_t du_dx = float2fix(inv_transf[0].x, UNIT_LSB);
 		int32_t dv_dx = float2fix(inv_transf[0].y, UNIT_LSB);
@@ -198,10 +197,11 @@ namespace pimoroni
 		interp0->base[0] = du_dx;
 		interp0->base[1] = dv_dx;		
 
-		int32_t row_u = float2fix(start.x, UNIT_LSB) + (sx << UNIT_LSB);
-		int32_t row_v = float2fix(start.y, UNIT_LSB) + (sy << UNIT_LSB);
+		int32_t row_u = float2fix(start.x, UNIT_LSB);
+		int32_t row_v = float2fix(start.y, UNIT_LSB);
 
-		const uint32_t limit = (uint32_t)side_length << UNIT_LSB;
+		const uint32_t limit_u = (uint32_t)sw << UNIT_LSB;
+		const uint32_t limit_v = (uint32_t)sh << UNIT_LSB;
 
 		// Why does this single print statement fix the flickering? 
 		// I FUCKING WISH I KNEW
@@ -226,7 +226,7 @@ namespace pimoroni
 
 				buf++;
 
-				if (u >= limit || v >= limit)
+				if (u >= limit_u || v >= limit_v)
 					continue;
 
 				if (y1 < bounds.y || x1 < bounds.x || y1 >= bounds.y + bounds.h || x1 >= bounds.x + bounds.w)
@@ -236,6 +236,20 @@ namespace pimoroni
 
 				*buf = *color_ptr;
 			}
+		}
+	}
+
+	void Picoboy_Pen::draw_block(const RGB565 *data, const int dx, const int dy, const int tw, const int sx, const int sy, const uint16_t sw, const uint16_t sh) {
+		volatile uint16_t *buf = (uint16_t *)(this->frame_buffer) + this->layer_offset + dy * bounds.w;
+		uint16_t *source_buf = (uint16_t *)data + tw * sy + sx;
+
+		for (int32_t y1 = dy; y1 < dy + sh; y1++) {
+			for (int32_t x1 = dx; x1 < dx + sw; x1++) {
+				*buf++ = *source_buf++;
+			}
+
+			buf += 320 - sw; // screen width - source width
+			source_buf += tw - sw;
 		}
 	}
 

@@ -50,17 +50,34 @@ int main()
 	led.set_rgb(0, 0, 0);
 
 	RGB565 cfb = RGB(100, 149, 237).to_rgb565();
+	RGB565 mgo = RGB(231, 60, 0).to_rgb565();
 
-	RGB565 block[64 * 64];
-	for (int y = 0; y < 64; y++)
+	RGB565 block[128 * 128];
+	for (int y = 0; y < 128; y++)
 	{
-		for (int x = 0; x < 64; x++)
+		for (int x = 0; x < 128; x++)
 		{
-			block[y * 64 + x] = cfb;
+			block[y * 128 + x] = cfb;
 		}
 	}
 
-	helper::Transform transf(glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>()));
+	for (int y = 64; y < 128; y++)
+	{
+		for (int x = 0; x < 64; x++)
+		{
+			block[y * 128 + x] = mgo;
+		}
+	}
+
+	for (int y = 0; y < 64; y++)
+	{
+		for (int x = 64; x < 128; x++)
+		{
+			block[y * 128 + x] = mgo;
+		}
+	}
+
+	glm::mat3 transf(glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>()));
 	glm::mat3 step(glm::rotate(glm::identity<glm::mat3>(), 0.01f));
 	//glm::mat3 transf = glm::translate(glm::identity<glm::mat3>(), glm::vec2(150, 100));
 	//glm::mat3 transf = glm::identity<glm::mat3>();
@@ -111,7 +128,7 @@ int main()
 		if (button_states['B'])
 			text_location.y += 1;
 
-		transf.mult(step);
+		transf = step * transf;
 
 		graphics.set_pen(BG);
 		graphics.clear();
@@ -145,7 +162,9 @@ int main()
 			graphics.circle(Point(shape.x, shape.y), shape.r);
 		}
 
-		graphics.draw_block(block, 100, 100, 0, 0, 64, transf);
+		graphics.draw_transf_block(block, 100, 100, 32, 32, 128, 64, 64, transf);
+
+		graphics.draw_block(block, 10, 10, 128, 32, 32, 64, 64);
 
 		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
 		// then we can divide millis by the number of milliseconds

@@ -3,145 +3,175 @@
 #include "pico/stdlib.h"
 #include "pico_graphics.hpp"
 
-namespace pimoroni {
-	class TileGrid {
-		private: 
-			/// @brief
-			/// 16 KB block of data
-			/// this is split into either 4 or 8 bit indices depending on `is4bpp`
-			/// 
-			/// Tiles are then 8x8 grids of pixels, so this is split into chunks of 64 color indices
-			/// 
-			/// If `is4bpp`, each grid can store 512 4 bpp tiles, otherwise only 256 8 bpp tiles can be stored
-			uint8_t data[16384];
+namespace picoboy
+{
+	struct TextureBlock
+	{
+	private:
+		uint16_t *data;
 
-			/// @brief 
-			/// If this is `true`, then `data` will be split into 4 bit chunks
-			/// and therefore corresponds to a 16 color palette
-			///
-			/// otherwise, each pixel will use 8 bits for a 256 color palette
-			bool is4bpp;
+	public:
+		uint16_t width;
+		uint16_t height;
 
-		public:
-			TileGrid(bool is4bpp);
+		TextureBlock(uint16_t *data, uint16_t width, uint16_t height)
+		{
+			this->data;
+			this->width = width;
+			this->height = height;
+		}
 
-			void set_tile(uint8_t index, uint8_t tile[]);
-			uint8_t* get_tile(uint8_t index);
+		inline uint16_t get_pixel(uint16_t x, uint16_t y);
+		inline uint16_t *get();
+
+		inline void dispose();
 	};
 
-	/// @brief 
-	/// Block of background tiles
-	///
-	/// These are then combined to form background layers
-	class Screenblock {
-		private:
-			/// Each index references a tile in a `TileGrid`
-			uint16_t data[1024];
+	struct TilePos
+	{
+	private:
+		uint32_t pos;
 
-		public:
-			Screenblock();
+	public:
+		TilePos(uint16_t x, uint16_t y)
+		{
+			pos = x << 16 + y;
+		}
 
-			uint16_t get_tile(uint16_t index);
-			uint16_t get_tile(uint8_t x, uint8_t y);
+		inline uint16_t x()
+		{
+			return pos >> 16;
+		}
 
-			void set_tile(uint16_t index, uint16_t tile);
-			void set_tile(uint8_t x, uint8_t y, uint16_t tile);
+		inline int16_t set_x(uint16_t x)
+		{
+			pos = (pos & 0xFFFF) | (x << 16);
+		}
+
+		inline uint16_t y()
+		{
+			return pos & 0xFFFF;
+		}
+
+		inline uint16_t set_y(uint16_t y)
+		{
+			pos = (pos & 0xFFFF0000) | y;
+		}
+	}
+
+	/// @brief
+	/// Grid of tiles holding a reference to a texture
+	class TileGrid
+	{
+	private:
+		TextureBlock texture;
+
+	public:
+		uint16_t tile_width;
+		uint16_t tile_height;
+
+		TileGrid(TextureBlock texture, uint16_t tile_width, uint16_t tile_height)
+		{
+			this->texture = texture;
+			this->tile_width = tile_width;
+			this->tile_height = tile_height;
+		}
+
+		/// @brief
+		/// Draws a tile with affine transformations applied
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param tile
+		/// The position of the tile
+		/// @param transformation
+		/// The transformation matrix
+		inline void draw_tile_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos tile, glm::mat3 transformation);
+
+		/// @brief
+		/// Draws a tile without any transformations
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param tile
+		/// The position of the tile
+		inline void draw_tile(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos tile);
+
+		/// @brief
+		/// Draws a group of 4 tiles with transformations applied
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param sprite
+		/// The sprite to draw
+		/// @param transformation
+		/// The transformation matrix
+		inline void draw_sprite_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Sprite sprite, glm::mat3 transformation);
+
+		/// @brief
+		/// Draws a group of 4 tiles without transformations
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param sprite
+		/// The sprite to draw
+		void draw_sprite(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Sprite sprite);
+
+		inline void dispose();
+	}
+
+	struct Sprite
+	{
+		TilePos quads[4];
+
+		Sprite(TilePos top_left, TilePos top_right, TilePos bottom_left, TilePos bottom_right) {
+			quads = [top_left, top_right, bottom_left, bottom_right];
+		}
+	}
+
+	/// @brief
+	/// Represents a bitmap of arbitrary pixels
+	class BitmapFull
+	{
+	private:
+		RGB555 *data;
+		uint16_t width;
+		uint16_t height;
+
+	public:
+		BitmapFull(uint16_t width, uint16_t height);
+
+		void set_pixel(uint32_t index, RGB555 color);
+		void set_pixel(uint16_t x, uint16_t y, RGB555 color);
+
+		RGB555 get_pixel(uint32_t index);
+		RGB555 get_pixel(uint16_t x, uint16_t y);
 	};
 
 	/// @brief
-	/// Represents an affine transformation
-	struct Transformation {
-		private:
-			/// @brief 
-			/// The 3x3 `Transformation` Matrix
-			float data[9];
-
-		public:
-			Transformation();
-
-			Transformation Translate(float x, float y);
-			Transformation Scale(float x, float y);
-			Transformation Rotate(float rad);
-			Transformation RotateDeg(float deg);
-			Transformation Shear(float x, float y);
-			Transformation Mirror(bool x, bool y);
-	};
-
-	/// @brief 
-	/// A 32x32 sprite block
-	///
-	/// these are combined to make 64x64 sprites
-	struct SpriteBlock {
-		private:
-			/// @brief 
-			/// See `TileGrid::data` for an explanation of 4 vs 8 bits per pixel blocks
-			/// 
-			/// Either way, these are always 32x32 blocks
-			uint8_t* data;
-			bool is4bpp;
-
-		public:
-			SpriteBlock(bool is4bpp);
-
-			void set_pixel(uint16_t index, uint8_t color);
-			void set_pixel(uint8_t x, uint8_t y, uint8_t color);
-
-			uint8_t get_pixel(uint16_t index);
-			uint8_t get_pixel(uint8_t x, uint8_t y);
-	};
-
-	/// @brief 
-	/// 4 `SpriteBlock`s with affine transformations
-	struct Sprite {
-		private:
-			/// @brief 
-			/// a list of the 4 `SpriteBlock` indices 
-			///
-			/// Arranged in left to right then top to bottom order
-			uint16_t data[4];
-			Transformation transformation;
-
-		public:
-			Sprite(uint16_t data[4], Transformation transformation);
-
-			void set_transformation(Transformation transformation);
-			void set_block(uint8_t index, uint16_t data);
-			uint16_t get_block(uint8_t index);
-	};
-
-	/// @brief 
-	/// Represents a bitmap of arbitrary pixels
-	class BitmapFull {
-		private:
-			RGB555* data;
-			uint16_t width;
-			uint16_t height;
-
-		public:
-			BitmapFull(uint16_t width, uint16_t height);
-
-			void set_pixel(uint32_t index, RGB555 color);
-			void set_pixel(uint16_t x, uint16_t y, RGB555 color);
-
-			RGB555 get_pixel(uint32_t index);
-			RGB555 get_pixel(uint16_t x, uint16_t y);
-	};
-
-	/// @brief 
 	/// Represents a bitmap of arbitrary pixels with half the color depth
-	class BitmapHalf {
-		private:
-			RGB332* data;
-			uint16_t width;
-			uint16_t height;
+	class BitmapHalf
+	{
+	private:
+		RGB332 *data;
+		uint16_t width;
+		uint16_t height;
 
-		public:
-			BitmapHalf(uint16_t width, uint16_t height);
+	public:
+		BitmapHalf(uint16_t width, uint16_t height);
 
-			void set_pixel(uint32_t index, RGB332 color);
-			void set_pixel(uint16_t x, uint16_t y, RGB332 color);
+		void set_pixel(uint32_t index, RGB332 color);
+		void set_pixel(uint16_t x, uint16_t y, RGB332 color);
 
-			RGB332 get_pixel(uint32_t index);
-			RGB332 get_pixel(uint16_t x, uint16_t y);
+		RGB332 get_pixel(uint32_t index);
+		RGB332 get_pixel(uint16_t x, uint16_t y);
 	};
 }

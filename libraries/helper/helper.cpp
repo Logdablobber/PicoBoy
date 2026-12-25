@@ -127,22 +127,5 @@ namespace helper
 		return abs(area);
 	}
 
-	void Transform::mult(glm::mat3 other) {
-		this->matrix = other * this->matrix;
-		if (this->inverse.has_value()) {
-			this->inverse = glm::inverse(this->matrix);
-		}
-	}
-
-	glm::mat3 Transform::get() {
-		return this->matrix;
-	}
-
-	glm::mat3 Transform::get_inverse() {
-		if (!this->inverse.has_value()) {
-			this->inverse = glm::inverse(this->matrix);
-		} 
-
-		return *this->inverse;
-	}
+	
 }

@@ -792,20 +792,18 @@ namespace pimoroni
 		uint8_t encode_pixel(const RGB pixel);
 
 		void set_pixel(const Point pixel, const RGB color);
-		void set_pixel(const Point pixel, const RGB565 color);
-		RGB get_pixel(const Point pixel);
+		inline void set_pixel(const Point pixel, const RGB565 color);
+		inline RGB get_pixel(const Point pixel);
 
 		void set_pixel_with_blend(const Point pixel, const RGB color, const uint8_t alpha);
 
-		void set_pixel(const Point pixel, const uint8_t index);
+		inline void set_pixel(const Point pixel, const uint8_t index);
 
 		void transform_layer(const uint8_t layer, glm::mat3 transformation);
 		void clear_transformations(const uint8_t layer);
 
 		/// @brief 
 		/// Draws a block of data with affine transformations applied
-		///
-		/// Note that blocks must be squares with a side length that is a perfect power of 2
 		/// @param data 
 		/// The block of data
 		/// @param dx 
@@ -816,11 +814,35 @@ namespace pimoroni
 		/// The x position of the source rect
 		/// @param sy 
 		/// The y position of the source rect
-		/// @param side_length 
-		/// The side length of the source rect. This should be a perfect power of 2. Note that after applying transformations, this may not be the side length of the destination rect,
+		/// @param tw
+		/// The width of the source texture. This should be a power of 2.
+		/// @param sw 
+		/// The width of the source rect
+		/// @param sh
+		/// The height of the source rect
 		/// @param transformation 
 		/// The 3x3 transformation matrix
-		void draw_block(const RGB565 *data, const int dx, const int dy, const int sx, const int sy, const uint16_t side_length, helper::Transform transformation);
+		void draw_transf_block(const RGB565 *data, const int dx, const int dy, const int sx, const int sy, const int tw, const uint16_t sw, const uint16_t sh, glm::mat3 transformation);
+
+		/// @brief 
+		/// Draws a block of data without transformations
+		/// @param data 
+		/// The block of data
+		/// @param dx 
+		/// Destination x
+		/// @param dy 
+		/// Destination y
+		/// @param sx 
+		/// The x position of the source rect
+		/// @param sy 
+		/// The y position of the source rect
+		/// @param tw
+		/// The width of the source texture.
+		/// @param sw 
+		/// The width of the source rect
+		/// @param sh
+		/// The height of the source rect
+		void draw_block(const RGB565 *data, const int dx, const int dy, const int tw, const int sx, const int sy, const uint16_t sw, const uint16_t sh);
 
 		void frame_convert(PenType type, conversion_callback_func callback) override;
 	};

@@ -7,4 +7,4 @@ target_sources(picoboy INTERFACE
 target_include_directories(picoboy INTERFACE ${CMAKE_CURRENT_LIST_DIR})
 
 # Pull in pico libraries that we need
-target_link_libraries(picoboy INTERFACE pico_stdlib pico_graphics)
+target_link_libraries(picoboy INTERFACE pico_stdlib pico_graphics glm::glm)

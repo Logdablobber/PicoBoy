@@ -21,6 +21,8 @@
 
 #include "common/pimoroni_common.hpp"
 
+#include "helper.hpp"
+
 // A tiny graphics library for our Pico products
 // supports:
 //   - 16-bit (565) RGB
@@ -290,7 +292,7 @@ namespace pimoroni
 			PEN_DV_RGB888,
 		};
 
-		void *frame_buffer;
+		volatile void *frame_buffer;
 
 		PenType pen_type;
 		Rect bounds;
@@ -818,7 +820,7 @@ namespace pimoroni
 		/// The side length of the source rect. This should be a perfect power of 2. Note that after applying transformations, this may not be the side length of the destination rect,
 		/// @param transformation 
 		/// The 3x3 transformation matrix
-		void draw_block(const RGB565 *data, const int dx, const int dy, const int sx, const int sy, const uint16_t side_length, const glm::mat3 transformation);
+		void draw_block(const RGB565 *data, const int dx, const int dy, const int sx, const int sy, const uint16_t side_length, helper::Transform transformation);
 
 		void frame_convert(PenType type, conversion_callback_func callback) override;
 	};

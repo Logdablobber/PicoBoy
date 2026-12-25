@@ -2,6 +2,7 @@
 /// @author Miguel Ángel Pérez Martínez
 
 #include "../trigonometric.hpp"
+#include "pico/float.h"
 
 namespace glm
 {
@@ -23,8 +24,8 @@ namespace glm
 		T angle)
 	{
 		T const a = angle;
-		T const c = cos(a);
-		T const s = sin(a);
+		T const c = cosf(a); // NOTE: edited to use pico hardware accelerated trig functions 
+		T const s = sinf(a);
 
 		mat<3, 3, T, Q> Result;
 		Result[0] = m[0] * c + m[1] * s;

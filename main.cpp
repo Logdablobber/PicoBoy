@@ -13,9 +13,11 @@
 #include "pico/stdio.h"
 #include "pico/binary_info.h"
 #include "glm/glm/mat3x3.hpp"
+#include "helper.hpp"
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/gtx/matrix_transform_2d.hpp"
 #include "glm/ext/matrix_transform.hpp"
+#include "pico/float.h"
 
 using namespace pimoroni;
 
@@ -39,7 +41,7 @@ int main()
 
 	char fpsbuf[512];		 // Make sure buffer don't overflow
 	int frame_counter;		 // Counter for number of frames displayed
-	uint64_t start, elapsed; // Microsecond timers
+	uint64_t previous, current; // Microsecond timers
 	float fps;				 // Frames per second to display
 
 	frame_counter = 0;
@@ -58,7 +60,10 @@ int main()
 		}
 	}
 
-	glm::mat3 transf = glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>());
+	helper::Transform transf(glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>()));
+	glm::mat3 step(glm::rotate(glm::identity<glm::mat3>(), 0.01f));
+	//glm::mat3 transf = glm::translate(glm::identity<glm::mat3>(), glm::vec2(150, 100));
+	//glm::mat3 transf = glm::identity<glm::mat3>();
 
 	struct pt
 	{
@@ -88,11 +93,12 @@ int main()
 	Pen BG = graphics.create_pen(120, 40, 60);
 	Pen WHITE = graphics.create_pen(255, 255, 255);
 
-	start = time_us_64();
-	// Get the start time
+	previous = time_us_64();
 
 	while (true)
 	{
+		current = time_us_64();
+
 		auto button_states = controller.read_buttons();
 
 		if (button_states['Y'])
@@ -104,6 +110,8 @@ int main()
 			text_location.y -= 1;
 		if (button_states['B'])
 			text_location.y += 1;
+
+		transf.mult(step);
 
 		graphics.set_pen(BG);
 		graphics.clear();
@@ -148,9 +156,8 @@ int main()
 
 		frame_counter++;
 
-		elapsed = time_us_64();
 		// Get the current time to calculate the elapsed time next
-		fps = (frame_counter / float(elapsed - start)) * 1000000;
+		fps = 1000000.0f / int642float(current - previous);
 		sprintf(fpsbuf, "Frame = %d, FPS = %5.2f", frame_counter, fps);
 		// Create output text
 
@@ -160,6 +167,8 @@ int main()
 
 		// update screen
 		st7789.update(&graphics);
+
+		previous = current;
 	}
 
 	return 0;

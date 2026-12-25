@@ -1,8 +1,10 @@
 #pragma once
 #include "glm/glm/vec2.hpp"
+#include "glm/glm/mat3x3.hpp"
 #include <algorithm>
 #include <vector>
 #include <numeric>
+#include <optional>
 using namespace std;
 
 namespace helper
@@ -15,4 +17,21 @@ namespace helper
 	void sort_clockwise(glm::vec2 points[4]);
 
 	float area_in_rect(glm::vec2 top_left, glm::vec2 size, glm::vec2 *verts, uint16_t vert_count);
+
+	class Transform {
+		private:
+			glm::mat3 matrix;
+			std::optional<glm::mat3> inverse;
+
+		public:
+			Transform(glm::mat3 matrix) {
+				this->matrix = matrix;
+			}
+
+			void mult(glm::mat3 other);
+
+			glm::mat3 get();
+
+			glm::mat3 get_inverse();
+	};
 }

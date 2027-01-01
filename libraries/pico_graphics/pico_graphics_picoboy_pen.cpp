@@ -15,6 +15,7 @@ namespace pimoroni
 	Picoboy_Pen::Picoboy_Pen(uint16_t width, uint16_t height, void *frame_buffer, uint16_t layers)
 		: PicoGraphics(width, height, layers, frame_buffer)
 	{
+		this->pen_type = PEN_RGB565;
 		if (this->frame_buffer == nullptr)
 		{
 			this->frame_buffer = (void *)(new uint8_t[buffer_size(width, height) * layers]);
@@ -69,39 +70,13 @@ namespace pimoroni
 		}
 	}
 
-	inline void Picoboy_Pen::set_pixel(const Point pixel, RGB color)
-	{
-		set_pixel(pixel, color.to_rgb565());
-	}
-
-	inline void Picoboy_Pen::set_pixel(const Point pixel, RGB565 color)
-	{
-		uint16_t *buf = (uint16_t *)this->frame_buffer;
-		buf += this->layer_offset;
-		buf[pixel.y * bounds.w + pixel.x] = color;
-	}
-
 	void Picoboy_Pen::set_pixel_with_blend(const Point pixel, const RGB color, const uint8_t alpha)
 	{
 		uint16_t *buf = (uint16_t *)this->frame_buffer;
 		buf += this->layer_offset;
 		uint16_t *existing = buf + (pixel.y * bounds.w + pixel.x);
 		*existing = RGB(RGB565(*existing)).blend(color, alpha).to_rgb565();
-	}
-
-	inline RGB Picoboy_Pen::get_pixel(const Point pixel)
-	{
-		uint16_t *buf = (uint16_t *)this->frame_buffer;
-		buf += this->layer_offset;
-		return RGB(RGB565(buf[pixel.y * bounds.w + pixel.x]));
-	}
-
-	inline void Picoboy_Pen::set_pixel(const Point pixel, const uint8_t index)
-	{
-		RGB color = this->palette[index];
-
-		set_pixel(pixel, color);
-	}
+	}	
 
 	void Picoboy_Pen::transform_layer(const uint8_t layer, glm::mat3 transformation)
 	{

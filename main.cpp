@@ -3,6 +3,7 @@
 #include <math.h>
 #include <vector>
 #include <cstdlib>
+#include <format>
 
 #include "libraries/pico_display_28/pico_display_28.hpp"
 #include "drivers/st7789/st7789.hpp"
@@ -18,8 +19,11 @@
 #include "glm/gtx/matrix_transform_2d.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "pico/float.h"
+#include "picoboy.hpp"
+#include "tilemap.hpp"
 
 using namespace pimoroni;
+using namespace picoboy;
 
 ST7789 st7789(320, 240, ROTATE_0, false, get_spi_pins(BG_SPI_FRONT));
 Picoboy_Pen graphics(st7789.width, st7789.height, nullptr);
@@ -39,48 +43,30 @@ int main()
 
 	printf("Booted!\n");
 
-	char fpsbuf[512];		 // Make sure buffer don't overflow
-	int frame_counter;		 // Counter for number of frames displayed
+	char fpsbuf[512];			// Make sure buffer don't overflow
+	int frame_counter;			// Counter for number of frames displayed
 	uint64_t previous, current; // Microsecond timers
-	float fps;				 // Frames per second to display
+	float fps;					// Frames per second to display
 
 	frame_counter = 0;
 
 	st7789.set_backlight(255);
 	led.set_rgb(0, 0, 0);
 
-	RGB565 cfb = RGB(100, 149, 237).to_rgb565();
-	RGB565 mgo = RGB(231, 60, 0).to_rgb565();
+	TextureBlock texture(TEXTURE, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-	RGB565 block[128 * 128];
-	for (int y = 0; y < 128; y++)
-	{
-		for (int x = 0; x < 128; x++)
-		{
-			block[y * 128 + x] = cfb;
-		}
-	}
+	TileGrid grid(texture, 16, 16);
 
-	for (int y = 64; y < 128; y++)
-	{
-		for (int x = 0; x < 64; x++)
-		{
-			block[y * 128 + x] = mgo;
-		}
-	}
+	TilePos background_def[25] = {TilePos(1, 1), TilePos(2, 1), TilePos(3, 1), TilePos(4, 1), TilePos(5, 1),
+								  TilePos(1, 2), TilePos(2, 2), TilePos(3, 2), TilePos(4, 2), TilePos(5, 2),
+								  TilePos(1, 3), TilePos(2, 3), TilePos(3, 3), TilePos(4, 3), TilePos(5, 3),
+								  TilePos(1, 4), TilePos(2, 4), TilePos(3, 4), TilePos(4, 4), TilePos(5, 4),
+								  TilePos(1, 5), TilePos(2, 5), TilePos(3, 5), TilePos(4, 5), TilePos(5, 5)};
 
-	for (int y = 0; y < 64; y++)
-	{
-		for (int x = 64; x < 128; x++)
-		{
-			block[y * 128 + x] = mgo;
-		}
-	}
+	Background background(background_def, 5, 5);
 
 	glm::mat3 transf(glm::rotate(glm::identity<glm::mat3>(), glm::quarter_pi<float>()));
 	glm::mat3 step(glm::rotate(glm::identity<glm::mat3>(), 0.01f));
-	//glm::mat3 transf = glm::translate(glm::identity<glm::mat3>(), glm::vec2(150, 100));
-	//glm::mat3 transf = glm::identity<glm::mat3>();
 
 	struct pt
 	{
@@ -162,9 +148,11 @@ int main()
 			graphics.circle(Point(shape.x, shape.y), shape.r);
 		}
 
-		graphics.draw_transf_block(block, 100, 100, 32, 32, 128, 64, 64, transf);
+		grid.draw_background_transf(graphics, 100, 100, background, transf);
 
-		graphics.draw_block(block, 10, 10, 128, 32, 32, 64, 64);
+		// graphics.draw_transf_block(block, 100, 100, 32, 32, 128, 64, 64, transf);
+
+		// graphics.draw_block(block, 10, 10, 128, 32, 32, 64, 64);
 
 		// Since HSV takes a float from 0.0 to 1.0 indicating hue,
 		// then we can divide millis by the number of milliseconds

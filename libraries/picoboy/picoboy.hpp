@@ -5,7 +5,7 @@
 
 namespace picoboy
 {
-	struct TextureBlock
+	class TextureBlock
 	{
 	private:
 		uint16_t *data;
@@ -14,15 +14,25 @@ namespace picoboy
 		uint16_t width;
 		uint16_t height;
 
+		TextureBlock()
+		{
+			data = nullptr;
+			width = 0;
+			height = 0;
+		}
+
 		TextureBlock(uint16_t *data, uint16_t width, uint16_t height)
 		{
-			this->data;
+			this->data = data;
 			this->width = width;
 			this->height = height;
 		}
 
 		inline uint16_t get_pixel(uint16_t x, uint16_t y);
-		inline uint16_t *get();
+		inline uint16_t *get()
+		{
+			return data;
+		}
 
 		inline void dispose();
 	};
@@ -33,9 +43,14 @@ namespace picoboy
 		uint32_t pos;
 
 	public:
+		TilePos()
+		{
+			pos = 0;
+		}
+
 		TilePos(uint16_t x, uint16_t y)
 		{
-			pos = x << 16 + y;
+			pos = ((uint32_t)x << 16) | y;
 		}
 
 		inline uint16_t x()
@@ -43,7 +58,7 @@ namespace picoboy
 			return pos >> 16;
 		}
 
-		inline int16_t set_x(uint16_t x)
+		inline void set_x(uint16_t x)
 		{
 			pos = (pos & 0xFFFF) | (x << 16);
 		}
@@ -53,11 +68,38 @@ namespace picoboy
 			return pos & 0xFFFF;
 		}
 
-		inline uint16_t set_y(uint16_t y)
+		inline void set_y(uint16_t y)
 		{
 			pos = (pos & 0xFFFF0000) | y;
 		}
-	}
+	};
+
+	struct Sprite
+	{
+		TilePos quads[4];
+
+		Sprite(TilePos top_left, TilePos top_right, TilePos bottom_left, TilePos bottom_right)
+		{
+			quads[0] = top_left;
+			quads[1] = top_right;
+			quads[2] = bottom_left;
+			quads[3] = bottom_right;
+		}
+	};
+
+	struct Background
+	{
+		TilePos *tiles;
+		uint16_t width;
+		uint16_t height;
+
+		Background(TilePos *tiles, uint16_t width, uint16_t height)
+		{
+			this->tiles = tiles;
+			this->width = width;
+			this->height = height;
+		}
+	};
 
 	/// @brief
 	/// Grid of tiles holding a reference to a texture
@@ -88,7 +130,10 @@ namespace picoboy
 		/// The position of the tile
 		/// @param transformation
 		/// The transformation matrix
-		inline void draw_tile_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos tile, glm::mat3 transformation);
+		inline void draw_tile_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, TilePos tile, glm::mat3 transformation)
+		{
+			graphics.draw_transf_block(texture.get(), dx, dy, tile.x() * tile_width, tile.y() * tile_height, texture.width, tile_width, tile_height, transformation);
+		}
 
 		/// @brief
 		/// Draws a tile without any transformations
@@ -99,7 +144,10 @@ namespace picoboy
 		/// Destination y
 		/// @param tile
 		/// The position of the tile
-		inline void draw_tile(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos tile);
+		inline void draw_tile(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, TilePos tile)
+		{
+			graphics.draw_block(texture.get(), dx, dy, tile.x() * tile_width, tile.y() * tile_height, texture.width, tile_width, tile_height);
+		}
 
 		/// @brief
 		/// Draws a group of 4 tiles with transformations applied
@@ -112,7 +160,7 @@ namespace picoboy
 		/// The sprite to draw
 		/// @param transformation
 		/// The transformation matrix
-		inline void draw_sprite_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Sprite sprite, glm::mat3 transformation);
+		void draw_sprite_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, Sprite sprite, glm::mat3 transformation);
 
 		/// @brief
 		/// Draws a group of 4 tiles without transformations
@@ -123,55 +171,50 @@ namespace picoboy
 		/// Destination y
 		/// @param sprite
 		/// The sprite to draw
-		void draw_sprite(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Sprite sprite);
+		void draw_sprite(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, Sprite sprite);
+
+		/// @brief
+		/// Draws a rectangular group of tiles with affine transformations applied
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param tiles
+		/// The tiles to draw
+		/// @param width
+		/// the width (in tiles) of the group to draw
+		/// @param height
+		/// the height (in tiles) of the group to draw
+		/// @param transformation
+		/// The transformation matrix
+		void draw_group_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos *tiles, const uint16_t width, const uint16_t height, glm::mat3 transformation);
+
+		/// @brief
+		/// Draws a rectangular group of tiles
+		/// @param graphics
+		/// @param dx
+		// Destination x
+		/// @param dy
+		/// Destination y
+		/// @param tiles
+		/// The tiles to draw
+		/// @param width
+		/// the width (in tiles) of the group to draw
+		/// @param height
+		/// the height (in tiles) of the group to draw
+		void draw_group(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const TilePos *tiles, const uint16_t width, const uint16_t height);
+
+		inline void draw_background_transf(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Background background, glm::mat3 transformation)
+		{
+			draw_group_transf(graphics, dx, dy, background.tiles, background.width, background.height, transformation);
+		}
+
+		inline void draw_background(pimoroni::Picoboy_Pen graphics, const int dx, const int dy, const Background background)
+		{
+			draw_group(graphics, dx, dy, background.tiles, background.width, background.height);
+		}
 
 		inline void dispose();
-	}
-
-	struct Sprite
-	{
-		TilePos quads[4];
-
-		Sprite(TilePos top_left, TilePos top_right, TilePos bottom_left, TilePos bottom_right) {
-			quads = [top_left, top_right, bottom_left, bottom_right];
-		}
-	}
-
-	/// @brief
-	/// Represents a bitmap of arbitrary pixels
-	class BitmapFull
-	{
-	private:
-		RGB555 *data;
-		uint16_t width;
-		uint16_t height;
-
-	public:
-		BitmapFull(uint16_t width, uint16_t height);
-
-		void set_pixel(uint32_t index, RGB555 color);
-		void set_pixel(uint16_t x, uint16_t y, RGB555 color);
-
-		RGB555 get_pixel(uint32_t index);
-		RGB555 get_pixel(uint16_t x, uint16_t y);
-	};
-
-	/// @brief
-	/// Represents a bitmap of arbitrary pixels with half the color depth
-	class BitmapHalf
-	{
-	private:
-		RGB332 *data;
-		uint16_t width;
-		uint16_t height;
-
-	public:
-		BitmapHalf(uint16_t width, uint16_t height);
-
-		void set_pixel(uint32_t index, RGB332 color);
-		void set_pixel(uint16_t x, uint16_t y, RGB332 color);
-
-		RGB332 get_pixel(uint32_t index);
-		RGB332 get_pixel(uint16_t x, uint16_t y);
 	};
 }

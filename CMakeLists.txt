@@ -26,7 +26,7 @@ include(pico_sdk_import.cmake)
 
 project(PicoBoy C CXX ASM)
 set(CMAKE_C_STANDARD 23)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -72,7 +72,7 @@ add_executable(
 )
 
 # Pull in pico libraries that we need
-target_link_libraries(${OUTPUT_NAME} pico_stdlib pimoroni_i2c hardware_spi hardware_pwm hardware_dma hardware_i2c pico_binary_info rgbled button pico_display_28 st7789 pico_graphics qwst_controller)
+target_link_libraries(${OUTPUT_NAME} pico_stdlib pimoroni_i2c hardware_spi hardware_pwm hardware_dma hardware_i2c pico_binary_info rgbled button pico_display_28 st7789 pico_graphics qwst_controller picoboy)
 
 pico_enable_stdio_usb(PicoBoy 1)
 pico_enable_stdio_uart(PicoBoy 0)
